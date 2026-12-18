@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NX350h 行駛紀錄與保養預測儀表板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+    }
+    .gradient-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #334155 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- Header -->
+  <header class="gradient-header text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-medium mb-2 border border-emerald-400/30">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Lexus NX350h 數據分析 • 更新至 2026/12/18
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">NX350h 行駛紀錄與保養預測 Dashboard</h1>
+          <p class="text-slate-300 text-sm mt-1">紀錄區間：2026/09/16 – 2026/12/18（共 93 天、163 趟行程）</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-white/15">
+            <div class="text-xs text-slate-300">目前總里程 (ODO)</div>
+            <div class="text-xl font-bold text-white">9,568 <span class="text-xs font-normal text-slate-300">km</span></div>
+          </div>
+          <div class="bg-amber-500/20 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-amber-400/30">
+            <div class="text-xs text-amber-200">預計 12/19 (六) 保養里程</div>
+            <div class="text-xl font-bold text-amber-300">~9,668 <span class="text-xs font-normal text-amber-200">km</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+    <!-- Key KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1 -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">加權平均油耗</span>
+          <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-3xl font-bold text-slate-900">18.29</span>
+          <span class="text-sm text-slate-500">km/L</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">單趟簡單平均：18.73 km/L</p>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">加權平均 EV 佔比</span>
+          <span class="p-2 rounded-lg bg-sky-50 text-sky-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-3xl font-bold text-slate-900">61.8</span>
+          <span class="text-sm text-slate-500">%</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">單趟簡單平均：63.4%</p>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">日均行駛里程</span>
+          <span class="p-2 rounded-lg bg-indigo-50 text-indigo-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-3xl font-bold text-slate-900">100.4</span>
+          <span class="text-sm text-slate-500">km/天</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">93 天累積增加 9,340 km（線性迴歸：102.1 km/天）</p>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">距 10,000 km 剩餘</span>
+          <span class="p-2 rounded-lg bg-amber-50 text-amber-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-3xl font-bold text-slate-900">432</span>
+          <span class="text-sm text-slate-500">km</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden">
+          <div class="bg-amber-500 h-2 rounded-full" style="width: 95.68%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prediction Highlight Section -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Prediction Card 1 -->
+      <div class="card p-5 border-l-4 border-l-amber-500 bg-gradient-to-br from-white to-amber-50/40">
+        <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          預計週六保養里程（2026/12/19）
+        </h3>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-amber-700">9,668</span>
+          <span class="text-sm font-medium text-slate-600">km（日均推估）</span>
+        </div>
+        <div class="mt-2 text-xs text-slate-600 space-y-1">
+          <p>• 若依今日（12/18）ODO 9,568 km + 日均 100.4 km → <strong>約 9,668 km</strong></p>
+          <p>• 若依 93 天線性迴歸趨勢線推估 → <strong>約 9,820 km</strong></p>
+          <p class="text-emerald-700 font-medium pt-1">✓ 皆落在 9,500 – 10,000 km 理想一萬公里保養區間內</p>
+        </div>
+      </div>
+
+      <!-- Prediction Card 2 -->
+      <div class="card p-5 border-l-4 border-l-indigo-500 bg-gradient-to-br from-white to-indigo-50/40">
+        <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          預估達成 10,000 km 日期
+        </h3>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-indigo-700">2026/12/22</span>
+          <span class="text-sm font-medium text-slate-600">（週二）</span>
+        </div>
+        <div class="mt-2 text-xs text-slate-600 space-y-1">
+          <p>• 以目前 9,568 km 與日均 100.4 km 推算，約需 <strong>4.3 天</strong>（12/22）</p>
+          <p>• 若以線性迴歸趨勢（102.1 km/天）推算，約在 <strong>12/20（週日）</strong></p>
+        </div>
+      </div>
+
+      <!-- Interactive Simulator -->
+      <div class="card p-5 border-l-4 border-l-emerald-500">
+        <h3 class="text-sm font-bold text-slate-700">自訂日均里程試算</h3>
+        <p class="text-xs text-slate-500 mt-1">調整近期每日預估行駛距離，即時更新預測：</p>
+        <div class="mt-3">
+          <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+            <span>假設日均里程</span>
+            <span id="simDailyVal" class="text-emerald-700 font-bold">100 km/天</span>
+          </div>
+          <input id="simDaily" type="range" min="40" max="200" step="5" value="100"
+                 class="w-full accent-emerald-600 cursor-pointer" />
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-50 rounded-lg p-2">
+            <div class="text-slate-500">12/19 (六) 預估</div>
+            <div id="simSatOdo" class="text-base font-bold text-slate-900">9,668 km</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-2">
+            <div class="text-slate-500">10,000 km 預估日</div>
+            <div id="simDate10k" class="text-base font-bold text-emerald-700">12/22</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Chart: ODO Trend & Prediction -->
+    <section class="card p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">累積總里程 (ODO) 趨勢與 10,000 km 預測</h2>
+          <p class="text-xs text-slate-500">實線為實際紀錄，橘色虛線為以日均 100.4 km 向外推估之里程軌跡（* 為預估日期）</p>
+        </div>
+      </div>
+      <div class="h-80 w-full">
+        <canvas id="odoChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Secondary Charts Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- MPG & EV Trend -->
+      <div class="card p-5">
+        <h2 class="text-base font-bold text-slate-900">每日加權平均油耗 (km/L) 與 EV 佔比 (%)</h2>
+        <p class="text-xs text-slate-500 mb-3">雙軸折線圖：觀察油耗表現與純電行駛比例的連動關係</p>
+        <div class="h-72 w-full">
+          <canvas id="mpgEvChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Daily Distance -->
+      <div class="card p-5">
+        <h2 class="text-base font-bold text-slate-900">每日紀錄行程距離總和 (km)</h2>
+        <p class="text-xs text-slate-500 mb-3">單日多趟行程加總，可觀察平日通勤與假日長途的差異</p>
+        <div class="h-72 w-full">
+          <canvas id="distChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tertiary Charts Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Time Bucket Analysis -->
+      <div class="card p-5">
+        <h2 class="text-base font-bold text-slate-900">時段別油耗與 EV 佔比比較</h2>
+        <p class="text-xs text-slate-500 mb-3">區分上午 (06-11)、下午 (12-17)、晚間 (18-23) 行駛表現</p>
+        <div class="h-64 w-full">
+          <canvas id="bucketChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Distance vs MPG Scatter -->
+      <div class="card p-5">
+        <h2 class="text-base font-bold text-slate-900">單趟距離 vs 油耗分佈圖</h2>
+        <p class="text-xs text-slate-500 mb-3">每一個點代表一趟行駛紀錄，可檢視短程與長程油耗效率</p>
+        <div class="h-64 w-full">
+          <canvas id="scatterChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data Table -->
+    <section class="card p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">完整行駛明細紀錄（共 163 筆）</h2>
+          <p class="text-xs text-slate-500">預設顯示最新紀錄在最上方，可透過關鍵字篩選日期或時段</p>
+        </div>
+        <input id="searchInput" type="text" placeholder="搜尋日期 (例: 12/18)..."
+               class="px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-56" />
+      </div>
+      <div class="overflow-x-auto max-h-96 overflow-y-auto border border-slate-200 rounded-xl">
+        <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
+          <thead class="bg-slate-50 sticky top-0 z-10">
+            <tr>
+              <th class="px-4 py-3 font-semibold text-slate-600">日期</th>
+              <th class="px-4 py-3 font-semibold text-slate-600">時間</th>
+              <th class="px-4 py-3 font-semibold text-slate-600 text-right">油耗 (km/L)</th>
+              <th class="px-4 py-3 font-semibold text-slate-600 text-right">行駛時間</th>
+              <th class="px-4 py-3 font-semibold text-slate-600 text-right">距離 (km)</th>
+              <th class="px-4 py-3 font-semibold text-slate-600 text-right">EV 佔比</th>
+              <th class="px-4 py-3 font-semibold text-slate-600 text-right">總里程 ODO</th>
+            </tr>
+          </thead>
+          <tbody id="tripTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-400 pt-2">
+      NX350h 行駛紀錄 Dashboard • 資料來源：NX350h行駛紀錄（2026/09/16 – 2026/12/18）
+    </footer>
+  </main>
+
+  <script>
+    const chartDates = ["09/16", "09/17", "09/18", "09/19", "09/21", "09/22", "09/23", "09/24", "09/28", "09/29", "09/30", "10/01", "10/02", "10/04", "10/05", "10/06", "10/07", "10/08", "10/10", "10/11", "10/12", "10/13", "10/14", "10/15", "10/16", "10/17", "10/18", "10/19", "10/20", "10/21", "10/22", "10/23", "10/24", "10/25", "10/26", "10/27", "10/28", "10/29", "10/30", "10/31", "11/01", "11/02", "11/03", "11/04", "11/05", "11/06", "11/07", "11/08", "11/09", "11/10", "11/11", "11/12", "11/13", "11/14", "11/15", "11/16", "11/17", "11/18", "11/19", "11/20", "11/21", "11/22", "11/23", "11/24", "11/25", "11/26", "11/27", "11/28", "11/29", "12/01", "12/02", "12/03", "12/04", "12/07", "12/08", "12/09", "12/10", "12/11", "12/12", "12/13", "12/14", "12/15", "12/16", "12/17", "12/18"];
+    const predLabels = ["09/16", "09/17", "09/18", "09/19", "09/21", "09/22", "09/23", "09/24", "09/28", "09/29", "09/30", "10/01", "10/02", "10/04", "10/05", "10/06", "10/07", "10/08", "10/10", "10/11", "10/12", "10/13", "10/14", "10/15", "10/16", "10/17", "10/18", "10/19", "10/20", "10/21", "10/22", "10/23", "10/24", "10/25", "10/26", "10/27", "10/28", "10/29", "10/30", "10/31", "11/01", "11/02", "11/03", "11/04", "11/05", "11/06", "11/07", "11/08", "11/09", "11/10", "11/11", "11/12", "11/13", "11/14", "11/15", "11/16", "11/17", "11/18", "11/19", "11/20", "11/21", "11/22", "11/23", "11/24", "11/25", "11/26", "11/27", "11/28", "11/29", "12/01", "12/02", "12/03", "12/04", "12/07", "12/08", "12/09", "12/10", "12/11", "12/12", "12/13", "12/14", "12/15", "12/16", "12/17", "12/18", "12/19*", "12/20*", "12/21*", "12/22*", "12/23*"];
+    const actualSeries = [228, 339, 448, 569, 712, 817, 926, 1034, 1326, 1380, 1545, 1656, 1710, 1862, 1976, 2096, 2203, 2319, 2516, 2704, 2817, 2925, 2979, 3137, 3246, 3530, 3617, 3756, 3870, 3985, 4092, 4135, 4276, 4387, 4415, 4525, 4630, 4739, 4824, 4915, 4967, 5076, 5190, 5298, 5405, 5490, 5526, 5617, 5738, 5845, 5958, 6066, 6202, 6281, 6340, 6447, 6555, 6663, 6716, 6883, 7062, 7192, 7299, 7407, 7514, 7568, 7721, 7761, 7822, 7986, 8040, 8200, 8285, 8472, 8579, 8687, 8742, 8881, 9043, 9084, 9192, 9300, 9353, 9514, 9568, null, null, null, null, null];
+    const predSeries = [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 9568, 9668, 9769, 9869, 9970, 10070];
+    const chartMpgs = [16.1, 17.85, 18.3, 16.2, 17.48, 17.54, 18.5, 15.72, 28.9, 17.1, 18.1, 17.22, 19.8, 21.2, 17.73, 16.5, 16.89, 19.42, 18.48, 20.27, 17.95, 19.05, 19.8, 18.48, 18.28, 17.87, 20.0, 20.2, 18.21, 18.52, 17.86, 14.7, 16.33, 17.32, 21.8, 17.35, 17.86, 16.99, 16.83, 16.47, 25.59, 18.9, 18.39, 17.91, 18.51, 17.33, 21.8, 18.29, 17.49, 17.5, 17.37, 21.38, 19.23, 19.46, 25.4, 19.03, 19.7, 21.68, 18.4, 18.4, 19.96, 18.49, 19.5, 16.83, 18.32, 18.6, 18.64, 22.5, 18.6, 19.07, 18.7, 19.0, 18.47, 18.85, 18.75, 17.29, 17.4, 16.58, 17.43, 26.6, 17.44, 18.4, 20.5, 17.72, 19.2];
+    const chartEvs = [58.0, 62.8, 64.0, 71.1, 58.0, 57.1, 61.5, 62.0, 84.0, 60.0, 57.2, 59.9, 58.0, 76.0, 60.5, 59.0, 60.5, 72.4, 68.9, 67.2, 62.4, 59.0, 61.0, 53.7, 60.0, 53.4, 55.0, 55.0, 57.6, 57.0, 59.5, 53.0, 61.5, 74.1, 64.0, 61.4, 57.1, 61.5, 59.6, 70.1, 77.6, 58.0, 60.6, 59.0, 59.1, 56.4, 76.0, 70.1, 61.4, 60.5, 64.4, 63.5, 58.2, 66.0, 78.0, 59.5, 61.5, 58.5, 59.0, 59.1, 70.4, 69.4, 61.5, 61.5, 61.5, 61.0, 58.2, 67.0, 56.0, 62.4, 65.0, 65.5, 58.0, 63.1, 59.0, 60.7, 65.0, 61.9, 67.5, 83.0, 60.5, 60.0, 64.0, 60.0, 58.0];
+    const chartDists = [53.6, 111.3, 106.8, 117.9, 107.2, 105.1, 107.0, 108.1, 28.2, 53.8, 105.7, 109.3, 53.5, 35.1, 112.5, 53.5, 106.9, 85.4, 125.2, 179.2, 113.2, 107.6, 53.5, 105.0, 107.3, 270.6, 86.8, 83.1, 104.6, 107.0, 107.5, 26.9, 140.7, 107.9, 28.3, 109.8, 105.2, 107.4, 84.6, 72.4, 34.0, 107.0, 113.0, 108.4, 105.2, 82.5, 20.4, 86.5, 113.2, 107.5, 113.1, 107.1, 133.3, 60.6, 28.7, 107.1, 107.5, 107.2, 53.7, 113.3, 139.3, 130.1, 107.1, 107.8, 107.2, 53.6, 95.9, 27.5, 52.5, 110.7, 53.7, 107.1, 84.9, 119.7, 107.2, 107.6, 53.2, 85.3, 157.7, 31.4, 107.9, 107.4, 53.6, 107.2, 53.6];
+    const bucketData = {"labels": ["\u4e0a\u5348 (06-11)", "\u4e0b\u5348 (12-17)", "\u665a\u9593 (18-23)"], "counts": [71, 24, 68], "mpgs": [18.98, 19.71, 17.13], "evs": [62.2, 69.2, 58.6]};
+    const scatterData = [{"x": 53.6, "y": 16.1, "ev": 58.0, "date": "09/16"}, {"x": 59.9, "y": 19.2, "ev": 72.0, "date": "09/17"}, {"x": 51.4, "y": 16.5, "ev": 52.0, "date": "09/17"}, {"x": 53.4, "y": 18.0, "ev": 60.0, "date": "09/18"}, {"x": 53.4, "y": 18.6, "ev": 68.0, "date": "09/18"}, {"x": 47.8, "y": 18.7, "ev": 77.0, "date": "09/19"}, {"x": 43.8, "y": 15.7, "ev": 70.0, "date": "09/19"}, {"x": 26.3, "y": 13.6, "ev": 62.0, "date": "09/19"}, {"x": 53.5, "y": 18.1, "ev": 57.0, "date": "09/21"}, {"x": 53.7, "y": 16.9, "ev": 59.0, "date": "09/21"}, {"x": 53.6, "y": 18.1, "ev": 61.0, "date": "09/22"}, {"x": 51.5, "y": 17.0, "ev": 53.0, "date": "09/22"}, {"x": 53.6, "y": 18.5, "ev": 61.0, "date": "09/23"}, {"x": 53.4, "y": 18.5, "ev": 62.0, "date": "09/23"}, {"x": 53.5, "y": 17.5, "ev": 58.0, "date": "09/24"}, {"x": 54.6, "y": 14.3, "ev": 66.0, "date": "09/24"}, {"x": 28.2, "y": 28.9, "ev": 84.0, "date": "09/28"}, {"x": 53.8, "y": 17.1, "ev": 60.0, "date": "09/29"}, {"x": 54.2, "y": 18.6, "ev": 65.0, "date": "09/30"}, {"x": 51.5, "y": 17.6, "ev": 49.0, "date": "09/30"}, {"x": 53.6, "y": 17.8, "ev": 67.0, "date": "10/01"}, {"x": 55.7, "y": 16.7, "ev": 53.0, "date": "10/01"}, {"x": 53.5, "y": 19.8, "ev": 58.0, "date": "10/02"}, {"x": 35.1, "y": 21.2, "ev": 76.0, "date": "10/04"}, {"x": 55.5, "y": 20.1, "ev": 64.0, "date": "10/05"}, {"x": 57.0, "y": 15.9, "ev": 57.0, "date": "10/05"}, {"x": 53.5, "y": 16.5, "ev": 59.0, "date": "10/06"}, {"x": 53.5, "y": 18.7, "ev": 65.0, "date": "10/07"}, {"x": 53.4, "y": 15.4, "ev": 56.0, "date": "10/07"}, {"x": 59.3, "y": 17.6, "ev": 69.0, "date": "10/08"}, {"x": 26.1, "y": 25.4, "ev": 80.0, "date": "10/08"}, {"x": 61.6, "y": 21.1, "ev": 76.0, "date": "10/10"}, {"x": 63.6, "y": 16.5, "ev": 62.0, "date": "10/10"}, {"x": 33.2, "y": 18.5, "ev": 63.0, "date": "10/11"}, {"x": 42.9, "y": 21.1, "ev": 65.0, "date": "10/11"}, {"x": 66.7, "y": 19.4, "ev": 67.0, "date": "10/11"}, {"x": 36.4, "y": 23.1, "ev": 74.0, "date": "10/11"}, {"x": 53.5, "y": 18.6, "ev": 64.0, "date": "10/12"}, {"x": 59.7, "y": 17.4, "ev": 61.0, "date": "10/12"}, {"x": 54.2, "y": 19.1, "ev": 63.0, "date": "10/13"}, {"x": 53.4, "y": 19.0, "ev": 55.0, "date": "10/13"}, {"x": 53.5, "y": 19.8, "ev": 61.0, "date": "10/14"}, {"x": 53.5, "y": 21.2, "ev": 63.0, "date": "10/15"}, {"x": 51.5, "y": 16.3, "ev": 44.0, "date": "10/15"}, {"x": 53.5, "y": 17.7, "ev": 54.0, "date": "10/16"}, {"x": 53.8, "y": 18.9, "ev": 66.0, "date": "10/16"}, {"x": 133.8, "y": 18.5, "ev": 62.0, "date": "10/17"}, {"x": 136.8, "y": 17.3, "ev": 45.0, "date": "10/17"}, {"x": 86.8, "y": 20.0, "ev": 55.0, "date": "10/18"}, {"x": 83.1, "y": 20.2, "ev": 55.0, "date": "10/19"}, {"x": 53.5, "y": 19.3, "ev": 61.0, "date": "10/20"}, {"x": 51.1, "y": 17.2, "ev": 54.0, "date": "10/20"}, {"x": 53.5, "y": 20.2, "ev": 59.0, "date": "10/21"}, {"x": 53.5, "y": 17.1, "ev": 55.0, "date": "10/21"}, {"x": 54.2, "y": 18.8, "ev": 63.0, "date": "10/22"}, {"x": 53.3, "y": 17.0, "ev": 56.0, "date": "10/22"}, {"x": 26.9, "y": 14.7, "ev": 53.0, "date": "10/23"}, {"x": 69.6, "y": 18.1, "ev": 61.0, "date": "10/24"}, {"x": 71.1, "y": 14.9, "ev": 62.0, "date": "10/24"}, {"x": 55.3, "y": 19.2, "ev": 78.0, "date": "10/25"}, {"x": 52.6, "y": 15.7, "ev": 70.0, "date": "10/25"}, {"x": 28.3, "y": 21.8, "ev": 64.0, "date": "10/26"}, {"x": 53.5, "y": 18.6, "ev": 64.0, "date": "10/27"}, {"x": 56.3, "y": 16.3, "ev": 59.0, "date": "10/27"}, {"x": 53.6, "y": 20.1, "ev": 61.0, "date": "10/28"}, {"x": 51.6, "y": 16.0, "ev": 53.0, "date": "10/28"}, {"x": 53.7, "y": 16.0, "ev": 69.0, "date": "10/29"}, {"x": 53.7, "y": 18.1, "ev": 54.0, "date": "10/29"}, {"x": 53.5, "y": 19.3, "ev": 60.0, "date": "10/30"}, {"x": 31.1, "y": 13.8, "ev": 59.0, "date": "10/30"}, {"x": 44.6, "y": 20.2, "ev": 77.0, "date": "10/31"}, {"x": 27.8, "y": 12.7, "ev": 59.0, "date": "10/31"}, {"x": 8.0, "y": 32.0, "ev": 86.0, "date": "11/01"}, {"x": 26.0, "y": 24.1, "ev": 75.0, "date": "11/01"}, {"x": 53.5, "y": 18.9, "ev": 60.0, "date": "11/02"}, {"x": 53.5, "y": 18.9, "ev": 56.0, "date": "11/02"}, {"x": 53.6, "y": 19.1, "ev": 59.0, "date": "11/03"}, {"x": 59.4, "y": 17.8, "ev": 62.0, "date": "11/03"}, {"x": 53.5, "y": 18.7, "ev": 58.0, "date": "11/04"}, {"x": 54.9, "y": 17.2, "ev": 60.0, "date": "11/04"}, {"x": 53.6, "y": 19.6, "ev": 63.0, "date": "11/05"}, {"x": 51.6, "y": 17.5, "ev": 55.0, "date": "11/05"}, {"x": 53.5, "y": 20.0, "ev": 56.0, "date": "11/06"}, {"x": 29.0, "y": 13.9, "ev": 57.0, "date": "11/06"}, {"x": 20.4, "y": 21.8, "ev": 76.0, "date": "11/07"}, {"x": 38.7, "y": 17.8, "ev": 64.0, "date": "11/08"}, {"x": 47.8, "y": 18.7, "ev": 75.0, "date": "11/08"}, {"x": 53.7, "y": 18.6, "ev": 64.0, "date": "11/09"}, {"x": 59.5, "y": 16.6, "ev": 59.0, "date": "11/09"}, {"x": 53.9, "y": 17.8, "ev": 61.0, "date": "11/10"}, {"x": 53.6, "y": 17.2, "ev": 60.0, "date": "11/10"}, {"x": 53.6, "y": 17.8, "ev": 66.0, "date": "11/11"}, {"x": 59.5, "y": 17.0, "ev": 63.0, "date": "11/11"}, {"x": 53.6, "y": 20.8, "ev": 64.0, "date": "11/12"}, {"x": 53.5, "y": 22.0, "ev": 63.0, "date": "11/12"}, {"x": 53.6, "y": 20.1, "ev": 62.0, "date": "11/13"}, {"x": 53.6, "y": 20.6, "ev": 56.0, "date": "11/13"}, {"x": 26.1, "y": 15.7, "ev": 55.0, "date": "11/13"}, {"x": 34.5, "y": 23.6, "ev": 72.0, "date": "11/14"}, {"x": 26.1, "y": 15.8, "ev": 58.0, "date": "11/14"}, {"x": 28.7, "y": 25.4, "ev": 78.0, "date": "11/15"}, {"x": 53.6, "y": 20.3, "ev": 65.0, "date": "11/16"}, {"x": 53.5, "y": 17.9, "ev": 54.0, "date": "11/16"}, {"x": 53.7, "y": 19.8, "ev": 65.0, "date": "11/17"}, {"x": 53.8, "y": 19.6, "ev": 58.0, "date": "11/17"}, {"x": 53.6, "y": 29.3, "ev": 63.0, "date": "11/18"}, {"x": 53.6, "y": 17.2, "ev": 54.0, "date": "11/18"}, {"x": 53.7, "y": 18.4, "ev": 59.0, "date": "11/19"}, {"x": 53.6, "y": 19.8, "ev": 57.0, "date": "11/20"}, {"x": 59.7, "y": 17.3, "ev": 61.0, "date": "11/20"}, {"x": 132.1, "y": 19.9, "ev": 70.0, "date": "11/21"}, {"x": 7.2, "y": 21.1, "ev": 78.0, "date": "11/21"}, {"x": 29.3, "y": 18.5, "ev": 58.0, "date": "11/22"}, {"x": 2.2, "y": 26.3, "ev": 87.0, "date": "11/22"}, {"x": 46.7, "y": 20.5, "ev": 72.0, "date": "11/22"}, {"x": 13.2, "y": 18.8, "ev": 78.0, "date": "11/22"}, {"x": 38.7, "y": 16.2, "ev": 71.0, "date": "11/22"}, {"x": 53.6, "y": 19.3, "ev": 62.0, "date": "11/23"}, {"x": 53.5, "y": 19.7, "ev": 61.0, "date": "11/23"}, {"x": 54.2, "y": 17.5, "ev": 67.0, "date": "11/24"}, {"x": 53.6, "y": 16.2, "ev": 56.0, "date": "11/24"}, {"x": 53.6, "y": 19.1, "ev": 62.0, "date": "11/25"}, {"x": 53.6, "y": 17.6, "ev": 61.0, "date": "11/25"}, {"x": 53.6, "y": 18.6, "ev": 61.0, "date": "11/26"}, {"x": 51.9, "y": 20.5, "ev": 56.0, "date": "11/27"}, {"x": 35.3, "y": 17.0, "ev": 60.0, "date": "11/27"}, {"x": 8.7, "y": 16.2, "ev": 64.0, "date": "11/27"}, {"x": 27.5, "y": 22.5, "ev": 67.0, "date": "11/28"}, {"x": 52.5, "y": 18.6, "ev": 56.0, "date": "11/29"}, {"x": 51.2, "y": 19.4, "ev": 56.0, "date": "12/01"}, {"x": 59.5, "y": 18.8, "ev": 68.0, "date": "12/01"}, {"x": 53.7, "y": 18.7, "ev": 65.0, "date": "12/02"}, {"x": 53.6, "y": 18.8, "ev": 63.0, "date": "12/03"}, {"x": 53.5, "y": 19.2, "ev": 68.0, "date": "12/03"}, {"x": 53.6, "y": 20.4, "ev": 58.0, "date": "12/04"}, {"x": 31.3, "y": 15.9, "ev": 58.0, "date": "12/04"}, {"x": 27.9, "y": 15.7, "ev": 62.0, "date": "12/07"}, {"x": 31.5, "y": 24.0, "ev": 72.0, "date": "12/07"}, {"x": 60.3, "y": 18.5, "ev": 59.0, "date": "12/07"}, {"x": 53.6, "y": 18.7, "ev": 62.0, "date": "12/08"}, {"x": 53.6, "y": 18.8, "ev": 56.0, "date": "12/08"}, {"x": 54.4, "y": 19.1, "ev": 63.0, "date": "12/09"}, {"x": 51.6, "y": 15.6, "ev": 57.0, "date": "12/09"}, {"x": 1.6, "y": 23.7, "ev": 100.0, "date": "12/09"}, {"x": 53.2, "y": 17.4, "ev": 65.0, "date": "12/10"}, {"x": 53.9, "y": 18.0, "ev": 63.0, "date": "12/11"}, {"x": 31.4, "y": 14.6, "ev": 60.0, "date": "12/11"}, {"x": 29.1, "y": 18.2, "ev": 68.0, "date": "12/12"}, {"x": 47.0, "y": 17.4, "ev": 71.0, "date": "12/12"}, {"x": 37.6, "y": 17.8, "ev": 61.0, "date": "12/12"}, {"x": 3.6, "y": 20.8, "ev": 92.0, "date": "12/12"}, {"x": 33.3, "y": 15.7, "ev": 62.0, "date": "12/12"}, {"x": 7.1, "y": 20.9, "ev": 89.0, "date": "12/12"}, {"x": 31.4, "y": 26.6, "ev": 83.0, "date": "12/13"}, {"x": 54.3, "y": 17.9, "ev": 68.0, "date": "12/14"}, {"x": 53.6, "y": 17.0, "ev": 53.0, "date": "12/14"}, {"x": 53.7, "y": 19.4, "ev": 66.0, "date": "12/15"}, {"x": 53.7, "y": 17.5, "ev": 54.0, "date": "12/15"}, {"x": 53.6, "y": 20.5, "ev": 64.0, "date": "12/16"}, {"x": 53.8, "y": 18.5, "ev": 64.0, "date": "12/17"}, {"x": 51.8, "y": 17.2, "ev": 55.0, "date": "12/17"}, {"x": 1.6, "y": 12.3, "ev": 85.0, "date": "12/17"}, {"x": 53.6, "y": 19.2, "ev": 58.0, "date": "12/18"}];
+    const tripsData = [{"date_short": "12/18", "time": "8:35", "mpg": 19.2, "dur_str": "1:09", "dist": 53.6, "ev": 58.0, "odo": 9568}, {"date_short": "12/17", "time": "19:59", "mpg": 12.3, "dur_str": "0:07", "dist": 1.6, "ev": 85.0, "odo": 9514}, {"date_short": "12/17", "time": "19:49", "mpg": 17.2, "dur_str": "1:08", "dist": 51.8, "ev": 55.0, "odo": 9513}, {"date_short": "12/17", "time": "8:57", "mpg": 18.5, "dur_str": "1:33", "dist": 53.8, "ev": 64.0, "odo": 9461}, {"date_short": "12/16", "time": "8:31", "mpg": 20.5, "dur_str": "1:19", "dist": 53.6, "ev": 64.0, "odo": 9353}, {"date_short": "12/15", "time": "19:29", "mpg": 17.5, "dur_str": "1:05", "dist": 53.7, "ev": 54.0, "odo": 9300}, {"date_short": "12/15", "time": "8:53", "mpg": 19.4, "dur_str": "1:27", "dist": 53.7, "ev": 66.0, "odo": 9246}, {"date_short": "12/14", "time": "19:41", "mpg": 17.0, "dur_str": "1:03", "dist": 53.6, "ev": 53.0, "odo": 9192}, {"date_short": "12/14", "time": "9:03", "mpg": 17.9, "dur_str": "1:47", "dist": 54.3, "ev": 68.0, "odo": 9139}, {"date_short": "12/13", "time": "16:26", "mpg": 26.6, "dur_str": "1:08", "dist": 31.4, "ev": 83.0, "odo": 9084}, {"date_short": "12/12", "time": "19:46", "mpg": 20.9, "dur_str": "0:29", "dist": 7.1, "ev": 89.0, "odo": 9043}, {"date_short": "12/12", "time": "18:31", "mpg": 15.7, "dur_str": "0:51", "dist": 33.3, "ev": 62.0, "odo": 9036}, {"date_short": "12/12", "time": "15:08", "mpg": 20.8, "dur_str": "0:15", "dist": 3.6, "ev": 92.0, "odo": 8999}, {"date_short": "12/12", "time": "14:30", "mpg": 17.8, "dur_str": "0:52", "dist": 37.6, "ev": 61.0, "odo": 8995}, {"date_short": "12/12", "time": "11:01", "mpg": 17.4, "dur_str": "1:44", "dist": 47.0, "ev": 71.0, "odo": 8957}, {"date_short": "12/12", "time": "8:01", "mpg": 18.2, "dur_str": "8:55", "dist": 29.1, "ev": 68.0, "odo": 8910}, {"date_short": "12/11", "time": "19:21", "mpg": 14.6, "dur_str": "0:54", "dist": 31.4, "ev": 60.0, "odo": 8881}, {"date_short": "12/11", "time": "9:00", "mpg": 18.0, "dur_str": "1:25", "dist": 53.9, "ev": 63.0, "odo": 8850}, {"date_short": "12/10", "time": "9:20", "mpg": 17.4, "dur_str": "1:29", "dist": 53.2, "ev": 65.0, "odo": 8742}, {"date_short": "12/09", "time": "19:45", "mpg": 23.7, "dur_str": "0:08", "dist": 1.6, "ev": 100.0, "odo": 8687}, {"date_short": "12/09", "time": "19:34", "mpg": 15.6, "dur_str": "1:04", "dist": 51.6, "ev": 57.0, "odo": 8685}, {"date_short": "12/09", "time": "8:53", "mpg": 19.1, "dur_str": "1:23", "dist": 54.4, "ev": 63.0, "odo": 8633}, {"date_short": "12/08", "time": "19:23", "mpg": 18.8, "dur_str": "1:02", "dist": 53.6, "ev": 56.0, "odo": 8579}, {"date_short": "12/08", "time": "8:39", "mpg": 18.7, "dur_str": "1:14", "dist": 53.6, "ev": 62.0, "odo": 8525}, {"date_short": "12/07", "time": "19:34", "mpg": 18.5, "dur_str": "1:12", "dist": 60.3, "ev": 59.0, "odo": 8472}, {"date_short": "12/07", "time": "9:05", "mpg": 24.0, "dur_str": "0:47", "dist": 31.5, "ev": 72.0, "odo": 8411}, {"date_short": "12/07", "time": "8:14", "mpg": 15.7, "dur_str": "0:52", "dist": 27.9, "ev": 62.0, "odo": 8380}, {"date_short": "12/04", "time": "18:57", "mpg": 15.9, "dur_str": "0:51", "dist": 31.3, "ev": 58.0, "odo": 8285}, {"date_short": "12/04", "time": "8:19", "mpg": 20.4, "dur_str": "1:04", "dist": 53.6, "ev": 58.0, "odo": 8254}, {"date_short": "12/03", "time": "19:28", "mpg": 19.2, "dur_str": "1:14", "dist": 53.5, "ev": 68.0, "odo": 8200}, {"date_short": "12/03", "time": "8:36", "mpg": 18.8, "dur_str": "1:23", "dist": 53.6, "ev": 63.0, "odo": 8147}, {"date_short": "12/02", "time": "8:47", "mpg": 18.7, "dur_str": "1:26", "dist": 53.7, "ev": 65.0, "odo": 8040}, {"date_short": "12/01", "time": "19:42", "mpg": 18.8, "dur_str": "1:34", "dist": 59.5, "ev": 68.0, "odo": 7986}, {"date_short": "12/01", "time": "8:43", "mpg": 19.4, "dur_str": "1:00", "dist": 51.2, "ev": 56.0, "odo": 7926}, {"date_short": "11/29", "time": "10:51", "mpg": 18.6, "dur_str": "1:05", "dist": 52.5, "ev": 56.0, "odo": 7822}, {"date_short": "11/28", "time": "11:22", "mpg": 22.5, "dur_str": "0:43", "dist": 27.5, "ev": 67.0, "odo": 7761}, {"date_short": "11/27", "time": "19:12", "mpg": 16.2, "dur_str": "0:15", "dist": 8.7, "ev": 64.0, "odo": 7721}, {"date_short": "11/27", "time": "18:42", "mpg": 17.0, "dur_str": "0:48", "dist": 35.3, "ev": 60.0, "odo": 7713}, {"date_short": "11/27", "time": "8:41", "mpg": 20.5, "dur_str": "0:58", "dist": 51.9, "ev": 56.0, "odo": 7677}, {"date_short": "11/26", "time": "8:49", "mpg": 18.6, "dur_str": "1:22", "dist": 53.6, "ev": 61.0, "odo": 7568}, {"date_short": "11/25", "time": "19:41", "mpg": 17.6, "dur_str": "1:23", "dist": 53.6, "ev": 61.0, "odo": 7514}, {"date_short": "11/25", "time": "8:45", "mpg": 19.1, "dur_str": "1:22", "dist": 53.6, "ev": 62.0, "odo": 7461}, {"date_short": "11/24", "time": "19:24", "mpg": 16.2, "dur_str": "1:12", "dist": 53.6, "ev": 56.0, "odo": 7407}, {"date_short": "11/24", "time": "9:03", "mpg": 17.5, "dur_str": "1:41", "dist": 54.2, "ev": 67.0, "odo": 7353}, {"date_short": "11/23", "time": "19:20", "mpg": 19.7, "dur_str": "1:06", "dist": 53.5, "ev": 61.0, "odo": 7299}, {"date_short": "11/23", "time": "8:29", "mpg": 19.3, "dur_str": "1:20", "dist": 53.6, "ev": 62.0, "odo": 7246}, {"date_short": "11/22", "time": "21:37", "mpg": 16.2, "dur_str": "1:36", "dist": 38.7, "ev": 71.0, "odo": 7192}, {"date_short": "11/22", "time": "18:22", "mpg": 18.8, "dur_str": "0:33", "dist": 13.2, "ev": 78.0, "odo": 7153}, {"date_short": "11/22", "time": "12:18", "mpg": 20.5, "dur_str": "1:15", "dist": 46.7, "ev": 72.0, "odo": 7140}, {"date_short": "11/22", "time": "10:45", "mpg": 26.3, "dur_str": "0:08", "dist": 2.2, "ev": 87.0, "odo": 7093}, {"date_short": "11/22", "time": "10:32", "mpg": 18.5, "dur_str": "0:51", "dist": 29.3, "ev": 58.0, "odo": 7091}, {"date_short": "11/21", "time": "19:52", "mpg": 21.1, "dur_str": "0:19", "dist": 7.2, "ev": 78.0, "odo": 7062}, {"date_short": "11/21", "time": "12:00", "mpg": 19.9, "dur_str": "4:10", "dist": 132.1, "ev": 70.0, "odo": 7016}, {"date_short": "11/20", "time": "20:21", "mpg": 17.3, "dur_str": "1:35", "dist": 59.7, "ev": 61.0, "odo": 6883}, {"date_short": "11/20", "time": "8:33", "mpg": 19.8, "dur_str": "1:10", "dist": 53.6, "ev": 57.0, "odo": 6824}, {"date_short": "11/19", "time": "8:52", "mpg": 18.4, "dur_str": "1:22", "dist": 53.7, "ev": 59.0, "odo": 6716}, {"date_short": "11/18", "time": "19:46", "mpg": 17.2, "dur_str": "1:04", "dist": 53.6, "ev": 54.0, "odo": 6663}, {"date_short": "11/18", "time": "8:39", "mpg": 29.3, "dur_str": "1:20", "dist": 53.6, "ev": 63.0, "odo": 6609}, {"date_short": "11/17", "time": "19:41", "mpg": 19.6, "dur_str": "1:06", "dist": 53.8, "ev": 58.0, "odo": 6555}, {"date_short": "11/17", "time": "8:45", "mpg": 19.8, "dur_str": "1:22", "dist": 53.7, "ev": 65.0, "odo": 6501}, {"date_short": "11/16", "time": "19:26", "mpg": 17.9, "dur_str": "1:02", "dist": 53.5, "ev": 54.0, "odo": 6447}, {"date_short": "11/16", "time": "8:40", "mpg": 20.3, "dur_str": "1:19", "dist": 53.6, "ev": 65.0, "odo": 6394}, {"date_short": "11/15", "time": "17:58", "mpg": 25.4, "dur_str": "0:55", "dist": 28.7, "ev": 78.0, "odo": 6340}, {"date_short": "11/14", "time": "18:12", "mpg": 15.8, "dur_str": "0:36", "dist": 26.1, "ev": 58.0, "odo": 6281}, {"date_short": "11/14", "time": "13:00", "mpg": 23.6, "dur_str": "0:48", "dist": 34.5, "ev": 72.0, "odo": 6244}, {"date_short": "11/13", "time": "19:28", "mpg": 15.7, "dur_str": "0:36", "dist": 26.1, "ev": 55.0, "odo": 6202}, {"date_short": "11/13", "time": "15:04", "mpg": 20.6, "dur_str": "0:59", "dist": 53.6, "ev": 56.0, "odo": 6173}, {"date_short": "11/13", "time": "8:39", "mpg": 20.1, "dur_str": "1:12", "dist": 53.6, "ev": 62.0, "odo": 6119}, {"date_short": "11/12", "time": "19:22", "mpg": 22.0, "dur_str": "1:05", "dist": 53.5, "ev": 63.0, "odo": 6066}, {"date_short": "11/12", "time": "8:37", "mpg": 20.8, "dur_str": "1:17", "dist": 53.6, "ev": 64.0, "odo": 6012}, {"date_short": "11/11", "time": "19:59", "mpg": 17.0, "dur_str": "1:38", "dist": 59.5, "ev": 63.0, "odo": 5958}, {"date_short": "11/11", "time": "9:00", "mpg": 17.8, "dur_str": "1:27", "dist": 53.6, "ev": 66.0, "odo": 5899}, {"date_short": "11/10", "time": "19:22", "mpg": 17.2, "dur_str": "1:15", "dist": 53.6, "ev": 60.0, "odo": 5845}, {"date_short": "11/10", "time": "8:47", "mpg": 17.8, "dur_str": "1:21", "dist": 53.9, "ev": 61.0, "odo": 5792}, {"date_short": "11/09", "time": "19:53", "mpg": 16.6, "dur_str": "1:28", "dist": 59.5, "ev": 59.0, "odo": 5738}, {"date_short": "11/09", "time": "8:58", "mpg": 18.6, "dur_str": "1:29", "dist": 53.7, "ev": 64.0, "odo": 5678}, {"date_short": "11/08", "time": "17:54", "mpg": 18.7, "dur_str": "1:48", "dist": 47.8, "ev": 75.0, "odo": 5617}, {"date_short": "11/08", "time": "9:47", "mpg": 17.8, "dur_str": "0:55", "dist": 38.7, "ev": 64.0, "odo": 5570}, {"date_short": "11/07", "time": "17:30", "mpg": 21.8, "dur_str": "0:40", "dist": 20.4, "ev": 76.0, "odo": 5526}, {"date_short": "11/06", "time": "19:25", "mpg": 13.9, "dur_str": "0:54", "dist": 29.0, "ev": 57.0, "odo": 5490}, {"date_short": "11/06", "time": "8:27", "mpg": 20.0, "dur_str": "1:06", "dist": 53.5, "ev": 56.0, "odo": 5461}, {"date_short": "11/05", "time": "19:35", "mpg": 17.5, "dur_str": "1:05", "dist": 51.6, "ev": 55.0, "odo": 5405}, {"date_short": "11/05", "time": "8:27", "mpg": 19.6, "dur_str": "1:17", "dist": 53.6, "ev": 63.0, "odo": 5354}, {"date_short": "11/04", "time": "19:34", "mpg": 17.2, "dur_str": "1:15", "dist": 54.9, "ev": 60.0, "odo": 5298}, {"date_short": "11/04", "time": "8:38", "mpg": 18.7, "dur_str": "1:04", "dist": 53.5, "ev": 58.0, "odo": 5243}, {"date_short": "11/03", "time": "19:35", "mpg": 17.8, "dur_str": "1:28", "dist": 59.4, "ev": 62.0, "odo": 5190}, {"date_short": "11/03", "time": "8:29", "mpg": 19.1, "dur_str": "1:15", "dist": 53.6, "ev": 59.0, "odo": 5130}, {"date_short": "11/02", "time": "19:25", "mpg": 18.9, "dur_str": "1:03", "dist": 53.5, "ev": 56.0, "odo": 5076}, {"date_short": "11/02", "time": "8:39", "mpg": 18.9, "dur_str": "1:17", "dist": 53.5, "ev": 60.0, "odo": 5023}, {"date_short": "11/01", "time": "16:31", "mpg": 24.1, "dur_str": "0:50", "dist": 26.0, "ev": 75.0, "odo": 4967}, {"date_short": "11/01", "time": "14:08", "mpg": 32.0, "dur_str": "0:22", "dist": 8.0, "ev": 86.0, "odo": 4935}, {"date_short": "10/31", "time": "20:34", "mpg": 12.7, "dur_str": "0:37", "dist": 27.8, "ev": 59.0, "odo": 4915}, {"date_short": "10/31", "time": "13:56", "mpg": 20.2, "dur_str": "1:46", "dist": 44.6, "ev": 77.0, "odo": 4876}, {"date_short": "10/30", "time": "19:18", "mpg": 13.8, "dur_str": "0:54", "dist": 31.1, "ev": 59.0, "odo": 4824}, {"date_short": "10/30", "time": "8:30", "mpg": 19.3, "dur_str": "1:11", "dist": 53.5, "ev": 60.0, "odo": 4793}, {"date_short": "10/29", "time": "19:37", "mpg": 18.1, "dur_str": "1:05", "dist": 53.7, "ev": 54.0, "odo": 4739}, {"date_short": "10/29", "time": "9:41", "mpg": 16.0, "dur_str": "2:13", "dist": 53.7, "ev": 69.0, "odo": 4686}, {"date_short": "10/28", "time": "19:46", "mpg": 16.0, "dur_str": "1:02", "dist": 51.6, "ev": 53.0, "odo": 4630}, {"date_short": "10/28", "time": "8:33", "mpg": 20.1, "dur_str": "1:12", "dist": 53.6, "ev": 61.0, "odo": 4579}, {"date_short": "10/27", "time": "19:31", "mpg": 16.3, "dur_str": "1:16", "dist": 56.3, "ev": 59.0, "odo": 4525}, {"date_short": "10/27", "time": "8:33", "mpg": 18.6, "dur_str": "1:24", "dist": 53.5, "ev": 64.0, "odo": 4469}, {"date_short": "10/26", "time": "16:08", "mpg": 21.8, "dur_str": "0:38", "dist": 28.3, "ev": 64.0, "odo": 4415}, {"date_short": "10/25", "time": "17:47", "mpg": 15.7, "dur_str": "1:36", "dist": 52.6, "ev": 70.0, "odo": 4387}, {"date_short": "10/25", "time": "12:42", "mpg": 19.2, "dur_str": "2:05", "dist": 55.3, "ev": 78.0, "odo": 4331}, {"date_short": "10/24", "time": "19:32", "mpg": 14.9, "dur_str": "2:11", "dist": 71.1, "ev": 62.0, "odo": 4276}, {"date_short": "10/24", "time": "10:12", "mpg": 18.1, "dur_str": "1:36", "dist": 69.6, "ev": 61.0, "odo": 4205}, {"date_short": "10/23", "time": "16:32", "mpg": 14.7, "dur_str": "0:39", "dist": 26.9, "ev": 53.0, "odo": 4135}, {"date_short": "10/22", "time": "19:49", "mpg": 17.0, "dur_str": "1:08", "dist": 53.3, "ev": 56.0, "odo": 4092}, {"date_short": "10/22", "time": "8:52", "mpg": 18.8, "dur_str": "1:22", "dist": 54.2, "ev": 63.0, "odo": 4039}, {"date_short": "10/21", "time": "19:31", "mpg": 17.1, "dur_str": "1:08", "dist": 53.5, "ev": 55.0, "odo": 3985}, {"date_short": "10/21", "time": "8:33", "mpg": 20.2, "dur_str": "1:10", "dist": 53.5, "ev": 59.0, "odo": 3931}, {"date_short": "10/20", "time": "19:18", "mpg": 17.2, "dur_str": "1:02", "dist": 51.1, "ev": 54.0, "odo": 3870}, {"date_short": "10/20", "time": "8:33", "mpg": 19.3, "dur_str": "1:17", "dist": 53.5, "ev": 61.0, "odo": 3819}, {"date_short": "10/19", "time": "14:18", "mpg": 20.2, "dur_str": "01:22", "dist": 83.1, "ev": 55.0, "odo": 3756}, {"date_short": "10/18", "time": "11:18", "mpg": 20.0, "dur_str": "01:29", "dist": 86.8, "ev": 55.0, "odo": 3617}, {"date_short": "10/17", "time": "20:42", "mpg": 17.3, "dur_str": "02:03", "dist": 136.8, "ev": 45.0, "odo": 3530}, {"date_short": "10/17", "time": "13:48", "mpg": 18.5, "dur_str": "02:41", "dist": 133.8, "ev": 62.0, "odo": 3385}, {"date_short": "10/16", "time": "19:08", "mpg": 18.9, "dur_str": "01:09", "dist": 53.8, "ev": 66.0, "odo": 3246}, {"date_short": "10/16", "time": "08:31", "mpg": 17.7, "dur_str": "01:11", "dist": 53.5, "ev": 54.0, "odo": 3192}, {"date_short": "10/15", "time": "19:31", "mpg": 16.3, "dur_str": "00:50", "dist": 51.5, "ev": 44.0, "odo": 3137}, {"date_short": "10/15", "time": "08:35", "mpg": 21.2, "dur_str": "01:09", "dist": 53.5, "ev": 63.0, "odo": 3086}, {"date_short": "10/14", "time": "08:39", "mpg": 19.8, "dur_str": "01:15", "dist": 53.5, "ev": 61.0, "odo": 2979}, {"date_short": "10/13", "time": "19:28", "mpg": 19.0, "dur_str": "01:03", "dist": 53.4, "ev": 55.0, "odo": 2925}, {"date_short": "10/13", "time": "08:29", "mpg": 19.1, "dur_str": "01:17", "dist": 54.2, "ev": 63.0, "odo": 2872}, {"date_short": "10/12", "time": "19:27", "mpg": 17.4, "dur_str": "01:18", "dist": 59.7, "ev": 61.0, "odo": 2817}, {"date_short": "10/12", "time": "08:31", "mpg": 18.6, "dur_str": "01:21", "dist": 53.5, "ev": 64.0, "odo": 2758}, {"date_short": "10/11", "time": "20:25", "mpg": 23.1, "dur_str": "00:54", "dist": 36.4, "ev": 74.0, "odo": 2704}, {"date_short": "10/11", "time": "17:23", "mpg": 19.4, "dur_str": "01:38", "dist": 66.7, "ev": 67.0, "odo": 2660}, {"date_short": "10/11", "time": "11:58", "mpg": 21.1, "dur_str": "01:06", "dist": 42.9, "ev": 65.0, "odo": 2592}, {"date_short": "10/11", "time": "10:07", "mpg": 18.5, "dur_str": "00:55", "dist": 33.2, "ev": 63.0, "odo": 2549}, {"date_short": "10/10", "time": "20:27", "mpg": 16.5, "dur_str": "01:31", "dist": 63.6, "ev": 62.0, "odo": 2516}, {"date_short": "10/10", "time": "15:39", "mpg": 21.1, "dur_str": "01:53", "dist": 61.6, "ev": 76.0, "odo": 2452}, {"date_short": "10/08", "time": "20:31", "mpg": 25.4, "dur_str": "00:57", "dist": 26.1, "ev": 80.0, "odo": 2319}, {"date_short": "10/08", "time": "08:59", "mpg": 17.6, "dur_str": "02:00", "dist": 59.3, "ev": 69.0, "odo": 2263}, {"date_short": "10/07", "time": "19:22", "mpg": 15.4, "dur_str": "01:06", "dist": 53.4, "ev": 56.0, "odo": 2203}, {"date_short": "10/07", "time": "08:33", "mpg": 18.7, "dur_str": "01:24", "dist": 53.5, "ev": 65.0, "odo": 2150}, {"date_short": "10/06", "time": "19:18", "mpg": 16.5, "dur_str": "01:12", "dist": 53.5, "ev": 59.0, "odo": 2096}, {"date_short": "10/05", "time": "19:23", "mpg": 15.9, "dur_str": "01:13", "dist": 57.0, "ev": 57.0, "odo": 1976}, {"date_short": "10/05", "time": "10:28", "mpg": 20.1, "dur_str": "01:19", "dist": 55.5, "ev": 64.0, "odo": 1919}, {"date_short": "10/04", "time": "20:27", "mpg": 21.2, "dur_str": "01:09", "dist": 35.1, "ev": 76.0, "odo": 1862}, {"date_short": "10/02", "time": "08:29", "mpg": 19.8, "dur_str": "01:08", "dist": 53.5, "ev": 58.0, "odo": 1710}, {"date_short": "10/01", "time": "19:35", "mpg": 16.7, "dur_str": "00:56", "dist": 55.7, "ev": 53.0, "odo": 1656}, {"date_short": "10/01", "time": "08:44", "mpg": 17.8, "dur_str": "01:26", "dist": 53.6, "ev": 67.0, "odo": 1601}, {"date_short": "09/30", "time": "19:28", "mpg": 17.6, "dur_str": "00:51", "dist": 51.5, "ev": 49.0, "odo": 1545}, {"date_short": "09/30", "time": "08:50", "mpg": 18.6, "dur_str": "01:26", "dist": 54.2, "ev": 65.0, "odo": 1494}, {"date_short": "09/29", "time": "08:52", "mpg": 17.1, "dur_str": "01:23", "dist": 53.8, "ev": 60.0, "odo": 1380}, {"date_short": "09/28", "time": "17:05", "mpg": 28.9, "dur_str": "00:50", "dist": 28.2, "ev": 84.0, "odo": 1326}, {"date_short": "09/24", "time": "20:11", "mpg": 14.3, "dur_str": "01:49", "dist": 54.6, "ev": 66.0, "odo": 1034}, {"date_short": "09/24", "time": "08:36", "mpg": 17.5, "dur_str": "01:09", "dist": 53.5, "ev": 58.0, "odo": 979}, {"date_short": "09/23", "time": "19:33", "mpg": 18.5, "dur_str": "01:17", "dist": 53.4, "ev": 62.0, "odo": 926}, {"date_short": "09/23", "time": "08:50", "mpg": 18.5, "dur_str": "01:22", "dist": 53.6, "ev": 61.0, "odo": 872}, {"date_short": "09/22", "time": "19:20", "mpg": 17.0, "dur_str": "01:03", "dist": 51.5, "ev": 53.0, "odo": 817}, {"date_short": "09/22", "time": "08:45", "mpg": 18.1, "dur_str": "01:16", "dist": 53.6, "ev": 61.0, "odo": 766}, {"date_short": "09/21", "time": "19:33", "mpg": 16.9, "dur_str": "01:04", "dist": 53.7, "ev": 59.0, "odo": 712}, {"date_short": "09/21", "time": "09:36", "mpg": 18.1, "dur_str": "00:57", "dist": 53.5, "ev": 57.0, "odo": 658}, {"date_short": "09/19", "time": "21:06", "mpg": 13.6, "dur_str": "00:37", "dist": 26.3, "ev": 62.0, "odo": 569}, {"date_short": "09/19", "time": "17:47", "mpg": 15.7, "dur_str": "01:21", "dist": 43.8, "ev": 70.0, "odo": 540}, {"date_short": "09/19", "time": "14:33", "mpg": 18.7, "dur_str": "01:53", "dist": 47.8, "ev": 77.0, "odo": 496}, {"date_short": "09/18", "time": "19:38", "mpg": 18.6, "dur_str": "01:33", "dist": 53.4, "ev": 68.0, "odo": 448}, {"date_short": "09/18", "time": "08:29", "mpg": 18.0, "dur_str": "01:06", "dist": 53.4, "ev": 60.0, "odo": 395}, {"date_short": "09/17", "time": "19:09", "mpg": 16.5, "dur_str": "00:55", "dist": 51.4, "ev": 52.0, "odo": 339}, {"date_short": "09/17", "time": "08:55", "mpg": 19.2, "dur_str": "01:44", "dist": 59.9, "ev": 72.0, "odo": 288}, {"date_short": "09/16", "time": "19:38", "mpg": 16.1, "dur_str": "01:15", "dist": 53.6, "ev": 58.0, "odo": 228}];
+
+    // 1. ODO Chart
+    new Chart(document.getElementById('odoChart'), {
+      type: 'line',
+      data: {
+        labels: predLabels,
+        datasets: [
+          {
+            label: '實際 ODO (km)',
+            data: actualSeries,
+            borderColor: '#0f172a',
+            backgroundColor: 'rgba(15, 23, 42, 0.08)',
+            borderWidth: 2.5,
+            pointRadius: 2.5,
+            pointHoverRadius: 5,
+            fill: true,
+            tension: 0.2
+          },
+          {
+            label: '預估 ODO (km)',
+            data: predSeries,
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+            borderWidth: 2.5,
+            borderDash: [6, 5],
+            pointRadius: 4,
+            pointBackgroundColor: '#f59e0b',
+            tension: 0.1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'top' },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ctx.parsed.y !== null ? `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()} km` : ''
+            }
+          }
+        },
+        scales: {
+          y: {
+            min: 0,
+            suggestedMax: 10500,
+            grid: { color: '#e2e8f0' },
+            ticks: { callback: (v) => v.toLocaleString() + ' km' }
+          },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // 2. MPG & EV Chart
+    new Chart(document.getElementById('mpgEvChart'), {
+      type: 'line',
+      data: {
+        labels: chartDates,
+        datasets: [
+          {
+            label: '油耗 (km/L)',
+            data: chartMpgs,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            borderWidth: 2,
+            pointRadius: 1.5,
+            yAxisID: 'y',
+            tension: 0.25
+          },
+          {
+            label: 'EV 佔比 (%)',
+            data: chartEvs,
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.1)',
+            borderWidth: 2,
+            pointRadius: 1.5,
+            yAxisID: 'y1',
+            tension: 0.25
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          y: {
+            type: 'linear',
+            position: 'left',
+            title: { display: true, text: 'km/L' },
+            grid: { color: '#e2e8f0' }
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            title: { display: true, text: 'EV %' },
+            grid: { drawOnChartArea: false }
+          },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // 3. Daily Distance Bar Chart
+    new Chart(document.getElementById('distChart'), {
+      type: 'bar',
+      data: {
+        labels: chartDates,
+        datasets: [{
+          label: '單日距離 (km)',
+          data: chartDists,
+          backgroundColor: 'rgba(99, 102, 241, 0.75)',
+          hoverBackgroundColor: '#4f46e5',
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { grid: { color: '#e2e8f0' }, ticks: { callback: (v) => v + ' km' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // 4. Time Bucket Chart
+    new Chart(document.getElementById('bucketChart'), {
+      type: 'bar',
+      data: {
+        labels: bucketData.labels,
+        datasets: [
+          {
+            label: '加權油耗 (km/L)',
+            data: bucketData.mpgs,
+            backgroundColor: '#10b981',
+            borderRadius: 6,
+            yAxisID: 'y'
+          },
+          {
+            label: '加權 EV 佔比 (%)',
+            data: bucketData.evs,
+            backgroundColor: '#0284c7',
+            borderRadius: 6,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { position: 'left', min: 0, suggestedMax: 25, title: { display: true, text: 'km/L' } },
+          y1: { position: 'right', min: 0, suggestedMax: 100, grid: { drawOnChartArea: false }, title: { display: true, text: 'EV %' } }
+        }
+      }
+    });
+
+    // 5. Scatter Chart
+    new Chart(document.getElementById('scatterChart'), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: '單趟紀錄 (距離 vs 油耗)',
+          data: scatterData,
+          backgroundColor: 'rgba(15, 23, 42, 0.55)',
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const p = ctx.raw;
+                return `${p.date} | 距離: ${p.x} km | 油耗: ${p.y} km/L | EV: ${p.ev}%`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: { title: { display: true, text: '單趟距離 (km)' }, grid: { color: '#e2e8f0' } },
+          y: { title: { display: true, text: '油耗 (km/L)' }, grid: { color: '#e2e8f0' } }
+        }
+      }
+    });
+
+    // Interactive Simulator
+    const simSlider = document.getElementById('simDaily');
+    const simDailyVal = document.getElementById('simDailyVal');
+    const simSatOdo = document.getElementById('simSatOdo');
+    const simDate10k = document.getElementById('simDate10k');
+    const baseOdo = 9568;
+    const baseDate = new Date(2026, 11, 18); // Dec 18, 2026
+
+    function updateSim() {
+      const d = parseInt(simSlider.value, 10);
+      simDailyVal.textContent = `${d} km/天`;
+      simSatOdo.textContent = `${(baseOdo + d).toLocaleString()} km`;
+      const daysNeeded = (10000 - baseOdo) / d;
+      const targetDate = new Date(baseDate.getTime() + daysNeeded * 86400000);
+      const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(targetDate.getDate()).padStart(2, '0');
+      simDate10k.textContent = `${mm}/${dd}`;
+    }
+    simSlider.addEventListener('input', updateSim);
+    updateSim();
+
+    // Render Table
+    const tbody = document.getElementById('tripTableBody');
+    const searchInput = document.getElementById('searchInput');
+
+    function renderTable(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const filtered = tripsData.filter(r =>
+        r.date_short.toLowerCase().includes(q) ||
+        r.time.toLowerCase().includes(q) ||
+        String(r.odo).includes(q)
+      );
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="px-4 py-2.5 font-medium text-slate-900 whitespace-nowrap">${r.date_short}</td>
+          <td class="px-4 py-2.5 text-slate-600 whitespace-nowrap">${r.time}</td>
+          <td class="px-4 py-2.5 text-right font-semibold ${r.mpg >= 19 ? 'text-emerald-600' : 'text-slate-700'}">${r.mpg.toFixed(1)}</td>
+          <td class="px-4 py-2.5 text-right text-slate-600">${r.dur_str}</td>
+          <td class="px-4 py-2.5 text-right text-slate-700">${r.dist.toFixed(1)}</td>
+          <td class="px-4 py-2.5 text-right text-sky-700 font-medium">${r.ev.toFixed(0)}%</td>
+          <td class="px-4 py-2.5 text-right font-bold text-slate-900">${r.odo.toLocaleString()}</td>
+        </tr>
+      `).join('');
+    }
+    searchInput.addEventListener('input', (e) => renderTable(e.target.value));
+    renderTable();
+  </script>
+</body>
+</html>
